@@ -1,0 +1,23 @@
+{
+  "name": "bb-guest-registration-poc",
+  "version": "1.0.0",
+  "description": "PoC locale e gratuita per la registrazione ospiti B&B con OCR offline (tesseract.js)",
+  "type": "commonjs",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "keywords": [
+    "b&b",
+    "ocr",
+    "tesseract",
+    "guest-registration",
+    "poc"
+  ],
+  "license": "MIT",
+  "dependencies": {
+    "express": "^4.19.2",
+    "multer": "^2.0.1",
+    "tesseract.js": "^5.1.0"
+  }
+}

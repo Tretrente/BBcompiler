@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Registrazione Ospiti B&B</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-slate-100 min-h-screen text-slate-800">
+  <div class="max-w-md mx-auto px-4 py-6">
+
+    <!-- Header -->
+    <header class="text-center mb-6">
+      <h1 class="text-2xl font-bold text-slate-900">🏨 Registrazione Ospiti</h1>
+      <p class="text-sm text-slate-500 mt-1">Scatta la foto del documento, controlla i dati e salva.</p>
+    </header>
+
+    <!-- Step 1: Cattura documento -->
+    <section id="capture-card" class="bg-white rounded-2xl shadow-sm p-5 mb-4">
+      <label for="fileInput"
+        class="flex flex-col items-center justify-center gap-2 w-full py-8 px-4
+               bg-blue-600 hover:bg-blue-700 active:bg-blue-800 text-white
+               rounded-xl cursor-pointer transition text-center">
+        <span class="text-4xl">📷</span>
+        <span class="text-lg font-semibold">Scatta foto o carica documento</span>
+        <span class="text-xs text-blue-100">Fotocamera o galleria</span>
+      </label>
+      <input id="fileInput" type="file" accept="image/*" capture="environment" class="hidden" />
+    </section>
+
+    <!-- Stato di caricamento -->
+    <section id="loading" class="hidden bg-white rounded-2xl shadow-sm p-6 mb-4 text-center">
+      <div class="inline-block w-8 h-8 border-4 border-blue-200 border-t-blue-600 rounded-full animate-spin"></div>
+      <p class="mt-3 text-sm text-slate-600">Analisi del documento in corso…</p>
+      <p class="text-xs text-slate-400 mt-1">Il primo utilizzo può richiedere qualche istante.</p>
+    </section>
+
+    <!-- Messaggio di errore -->
+    <div id="error-box" class="hidden bg-red-50 border border-red-200 text-red-700 rounded-xl p-3 mb-4 text-sm"></div>
+
+    <!-- Step 2: Revisione e correzione dati -->
+    <section id="review-card" class="hidden bg-white rounded-2xl shadow-sm p-5 mb-4">
+      <h2 class="text-lg font-semibold mb-1">Dati estratti</h2>
+      <p class="text-xs text-slate-500 mb-4">Correggi eventuali errori dell'OCR prima di salvare.</p>
+
+      <form id="guest-form" class="space-y-3">
+        <div>
+          <label class="block text-xs font-medium text-slate-500 mb-1">Nome</label>
+          <input name="nome" type="text" class="w-full rounded-lg border border-slate-300 px-3 py-2 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none" />
+        </div>
+        <div>
+          <label class="block text-xs font-medium text-slate-500 mb-1">Cognome</label>
+          <input name="cognome" type="text" class="w-full rounded-lg border border-slate-300 px-3 py-2 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none" />
+        </div>
+        <div>
+          <label class="block text-xs font-medium text-slate-500 mb-1">Data di nascita</label>
+          <input name="dataNascita" type="text" placeholder="GG/MM/AAAA" class="w-full rounded-lg border border-slate-300 px-3 py-2 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none" />
+        </div>
+        <div>
+          <label class="block text-xs font-medium text-slate-500 mb-1">Luogo di nascita</label>
+          <input name="luogoNascita" type="text" class="w-full rounded-lg border border-slate-300 px-3 py-2 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none" />
+        </div>
+        <div>
+          <label class="block text-xs font-medium text-slate-500 mb-1">Numero documento</label>
+          <input name="numeroDocumento" type="text" class="w-full rounded-lg border border-slate-300 px-3 py-2 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none" />
+        </div>
+
+        <details class="text-xs text-slate-500 pt-1">
+          <summary class="cursor-pointer select-none">Mostra testo grezzo OCR</summary>
+          <pre id="raw-text" class="mt-2 whitespace-pre-wrap bg-slate-50 rounded-lg p-2 max-h-40 overflow-auto text-[11px] text-slate-600"></pre>
+        </details>
+
+        <div class="flex gap-2 pt-2">
+          <button type="button" id="retry-btn"
+            class="flex-1 py-3 rounded-xl border border-slate-300 text-slate-700 font-medium hover:bg-slate-50 transition">
+            ↺ Nuova foto
+          </button>
+          <button type="submit"
+            class="flex-1 py-3 rounded-xl bg-green-600 hover:bg-green-700 active:bg-green-800 text-white font-semibold transition">
+            ✅ Conferma e Salva
+          </button>
+        </div>
+      </form>
+    </section>
+
+    <!-- Step 3: Conferma salvataggio -->
+    <section id="saved-card" class="hidden bg-green-50 border border-green-200 rounded-2xl p-5 mb-4 text-center">
+      <p class="text-3xl">✅</p>
+      <p class="font-semibold text-green-800 mt-1">Ospite salvato!</p>
+      <p id="saved-detail" class="text-sm text-green-700 mt-1"></p>
+      <button id="new-guest-btn" class="mt-4 py-2 px-4 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-medium transition">
+        + Registra un altro ospite
+      </button>
+    </section>
+
+    <!-- Lista ospiti registrati -->
+    <section class="mt-6">
+      <h2 class="text-sm font-semibold text-slate-600 mb-2">Ospiti registrati (<span id="guest-count">0</span>)</h2>
+      <ul id="guest-list" class="space-y-2"></ul>
+    </section>
+
+  </div>
+
+  <script>
+    const el = (id) => document.getElementById(id);
+    const fileInput = el('fileInput');
+    const form = el('guest-form');
+
+    function show(id) { el(id).classList.remove('hidden'); }
+    function hide(id) { el(id).classList.add('hidden'); }
+
+    function showError(msg) {
+      const box = el('error-box');
+      box.textContent = msg;
+      show('error-box');
+    }
+    function clearError() { hide('error-box'); }
+
+    // --- Step 1 → 2: upload immagine e OCR ---
+    fileInput.addEventListener('change', async () => {
+      const file = fileInput.files && fileInput.files[0];
+      if (!file) return;
+
+      clearError();
+      hide('review-card');
+      hide('saved-card');
+      hide('capture-card');
+      show('loading');
+
+      try {
+        const fd = new FormData();
+        fd.append('document', file);
+        const res = await fetch('/api/extract', { method: 'POST', body: fd });
+        if (!res.ok) {
+          const err = await res.json().catch(() => ({}));
+          throw new Error(err.error || 'Errore durante l\'analisi del documento.');
+        }
+        const data = await res.json();
+        fillForm(data.fields || {});
+        el('raw-text').textContent = data.rawText || '(nessun testo)';
+        hide('loading');
+        show('review-card');
+      } catch (e) {
+        hide('loading');
+        show('capture-card');
+        showError(e.message);
+      } finally {
+        fileInput.value = ''; // consente di ricaricare lo stesso file
+      }
+    });
+
+    function fillForm(fields) {
+      form.nome.value = fields.nome || '';
+      form.cognome.value = fields.cognome || '';
+      form.dataNascita.value = fields.dataNascita || '';
+      form.luogoNascita.value = fields.luogoNascita || '';
+      form.numeroDocumento.value = fields.numeroDocumento || '';
+    }
+
+    // --- Step 2 → 3: salvataggio ospite ---
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      clearError();
+
+      const payload = {
+        nome: form.nome.value,
+        cognome: form.cognome.value,
+        dataNascita: form.dataNascita.value,
+        luogoNascita: form.luogoNascita.value,
+        numeroDocumento: form.numeroDocumento.value,
+      };
+
+      try {
+        const res = await fetch('/api/guests', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload),
+        });
+        if (!res.ok) {
+          const err = await res.json().catch(() => ({}));
+          throw new Error(err.error || 'Errore durante il salvataggio.');
+        }
+        const guest = await res.json();
+        hide('review-card');
+        el('saved-detail').textContent =
+          `${guest.cognome} ${guest.nome}`.trim() || `Ospite #${guest.id}`;
+        show('saved-card');
+        loadGuests();
+      } catch (e) {
+        showError(e.message);
+      }
+    });
+
+    // --- Reset per nuovo ospite ---
+    function resetToCapture() {
+      form.reset();
+      hide('review-card');
+      hide('saved-card');
+      clearError();
+      show('capture-card');
+    }
+    el('retry-btn').addEventListener('click', resetToCapture);
+    el('new-guest-btn').addEventListener('click', resetToCapture);
+
+    // --- Lista ospiti ---
+    async function loadGuests() {
+      try {
+        const res = await fetch('/api/guests');
+        const guests = await res.json();
+        el('guest-count').textContent = guests.length;
+        const list = el('guest-list');
+        list.innerHTML = '';
+        guests.slice().reverse().forEach((g) => {
+          const li = document.createElement('li');
+          li.className = 'bg-white rounded-xl shadow-sm px-4 py-3 text-sm';
+          li.innerHTML =
+            '<div class="font-medium text-slate-800">' +
+              escapeHtml(`${g.cognome} ${g.nome}`.trim() || '(senza nome)') +
+            '</div>' +
+            '<div class="text-xs text-slate-500">' +
+              [g.dataNascita, g.luogoNascita, g.numeroDocumento].filter(Boolean).map(escapeHtml).join(' · ') +
+            '</div>';
+          list.appendChild(li);
+        });
+      } catch (_) { /* silenzioso: la lista è secondaria */ }
+    }
+
+    function escapeHtml(s) {
+      return String(s).replace(/[&<>"']/g, (c) => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+      }[c]));
+    }
+
+    loadGuests();
+  </script>
+</body>
+</html>
