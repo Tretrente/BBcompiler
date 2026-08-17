@@ -1,5 +1,15 @@
 node_modules/
 npm-debug.log*
+
+# Dati lingua scaricati da Tesseract al primo utilizzo (~11 MB, rigenerabili)
 *.traineddata
 *.traineddata.gz
+
+# Impostazioni locali della macchina, non del progetto
+.claude/settings.local.json
+
+# Registri scritti dal pannello quando avvia il server
+server.log
+server-errori.log
+
 .DS_Store
