@@ -1,0 +1,14 @@
+{
+  "manifest_version": 3,
+  "name": "B&B — Compila schedine ospiti",
+  "version": "1.0.0",
+  "description": "Sceglie un ospite dalla lista del server locale e compila i campi del portale aperto (Alloggiati Web, APT).",
+  "permissions": ["storage", "scripting", "activeTab", "clipboardWrite"],
+  "host_permissions": ["http://localhost:3000/*", "http://127.0.0.1:3000/*"],
+  "optional_host_permissions": ["http://*/*"],
+  "action": {
+    "default_popup": "popup.html",
+    "default_title": "Compila schedina ospite"
+  },
+  "options_page": "opzioni.html"
+}

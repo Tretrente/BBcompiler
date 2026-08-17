@@ -17,22 +17,59 @@
 
     <!-- Step 1: Cattura documento -->
     <section id="capture-card" class="bg-white rounded-2xl shadow-sm p-5 mb-4">
-      <label for="fileInput"
-        class="flex flex-col items-center justify-center gap-2 w-full py-8 px-4
+      <label for="cameraInput"
+        class="flex flex-col items-center justify-center gap-1 w-full py-6 px-4
                bg-blue-600 hover:bg-blue-700 active:bg-blue-800 text-white
                rounded-xl cursor-pointer transition text-center">
         <span class="text-4xl">📷</span>
-        <span class="text-lg font-semibold">Scatta foto o carica documento</span>
-        <span class="text-xs text-blue-100">Fotocamera o galleria</span>
+        <span class="text-lg font-semibold">Scatta foto</span>
+        <span class="text-xs text-blue-100">Apre la fotocamera</span>
       </label>
-      <input id="fileInput" type="file" accept="image/*" capture="environment" class="hidden" />
+      <!-- capture: apre direttamente la fotocamera posteriore -->
+      <input id="cameraInput" type="file" accept="image/*" capture="environment" class="hidden" />
+
+      <label for="galleryInput"
+        class="flex items-center justify-center gap-2 w-full mt-3 py-4 px-4
+               bg-white border border-slate-300 hover:bg-slate-50 active:bg-slate-100
+               text-slate-700 rounded-xl cursor-pointer transition text-center">
+        <span class="text-2xl">🖼️</span>
+        <span class="font-medium">Carica dalla galleria</span>
+      </label>
+      <!-- senza capture: il telefono propone galleria e file -->
+      <input id="galleryInput" type="file" accept="image/*" class="hidden" />
+
+      <details class="mt-4">
+        <summary class="text-xs text-slate-400 cursor-pointer select-none">Lingua del documento: automatica</summary>
+        <p class="text-xs text-slate-400 mt-2 mb-1">
+          Il paese viene riconosciuto dalla MRZ, non serve impostarlo. Forzalo solo
+          se la MRZ non è leggibile e stai fotografando il fronte.
+        </p>
+        <select id="langSelect"
+          class="w-full rounded-lg border border-slate-300 px-3 py-2 bg-white focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none">
+          <option value="auto" selected>Automatica (dal documento)</option>
+          <option value="it">Italiano</option>
+          <option value="ro">Rumeno (Română)</option>
+          <option value="en">Inglese</option>
+          <option value="fr">Francese</option>
+          <option value="de">Tedesco</option>
+          <option value="es">Spagnolo</option>
+        </select>
+      </details>
+
+      <div class="mt-4 rounded-xl bg-blue-50 border border-blue-200 p-3 text-xs text-blue-900">
+        <p class="font-semibold mb-1">Per una lettura verificata</p>
+        <p>Fotografa il lato con le <strong>tre righe fitte di <code>&lt;&lt;&lt;</code></strong> (di solito il retro).
+        Quella zona è fatta per essere letta da una macchina e contiene cifre di controllo:
+        il programma può accorgersi da solo se ha letto giusto.</p>
+        <p class="mt-1">Riempi l'inquadratura con il documento, tienilo dritto e parallelo alla fotocamera, evita riflessi.</p>
+      </div>
     </section>
 
     <!-- Stato di caricamento -->
     <section id="loading" class="hidden bg-white rounded-2xl shadow-sm p-6 mb-4 text-center">
       <div class="inline-block w-8 h-8 border-4 border-blue-200 border-t-blue-600 rounded-full animate-spin"></div>
       <p class="mt-3 text-sm text-slate-600">Analisi del documento in corso…</p>
-      <p class="text-xs text-slate-400 mt-1">Il primo utilizzo può richiedere qualche istante.</p>
+      <p id="loading-dettaglio" class="text-xs text-slate-400 mt-1">Se la foto è ruotata servono più tentativi: può richiedere qualche secondo in più.</p>
     </section>
 
     <!-- Messaggio di errore -->
@@ -40,34 +77,17 @@
 
     <!-- Step 2: Revisione e correzione dati -->
     <section id="review-card" class="hidden bg-white rounded-2xl shadow-sm p-5 mb-4">
-      <h2 class="text-lg font-semibold mb-1">Dati estratti</h2>
-      <p class="text-xs text-slate-500 mb-4">Correggi eventuali errori dell'OCR prima di salvare.</p>
+      <h2 id="review-titolo" class="text-lg font-semibold mb-1">Dati estratti</h2>
+      <p class="text-xs text-slate-500 mb-3">Correggi eventuali errori dell'OCR prima di salvare.</p>
 
       <form id="guest-form" class="space-y-3">
-        <div>
-          <label class="block text-xs font-medium text-slate-500 mb-1">Nome</label>
-          <input name="nome" type="text" class="w-full rounded-lg border border-slate-300 px-3 py-2 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none" />
-        </div>
-        <div>
-          <label class="block text-xs font-medium text-slate-500 mb-1">Cognome</label>
-          <input name="cognome" type="text" class="w-full rounded-lg border border-slate-300 px-3 py-2 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none" />
-        </div>
-        <div>
-          <label class="block text-xs font-medium text-slate-500 mb-1">Data di nascita</label>
-          <input name="dataNascita" type="text" placeholder="GG/MM/AAAA" class="w-full rounded-lg border border-slate-300 px-3 py-2 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none" />
-        </div>
-        <div>
-          <label class="block text-xs font-medium text-slate-500 mb-1">Luogo di nascita</label>
-          <input name="luogoNascita" type="text" class="w-full rounded-lg border border-slate-300 px-3 py-2 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none" />
-        </div>
-        <div>
-          <label class="block text-xs font-medium text-slate-500 mb-1">Numero documento</label>
-          <input name="numeroDocumento" type="text" class="w-full rounded-lg border border-slate-300 px-3 py-2 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none" />
-        </div>
+        <!-- Una scheda per ogni documento riconosciuto: generate da renderPersone() -->
+        <div id="persone" class="space-y-5"></div>
 
         <details class="text-xs text-slate-500 pt-1">
           <summary class="cursor-pointer select-none">Mostra testo grezzo OCR</summary>
-          <pre id="raw-text" class="mt-2 whitespace-pre-wrap bg-slate-50 rounded-lg p-2 max-h-40 overflow-auto text-[11px] text-slate-600"></pre>
+          <p id="diagnostica" class="mt-2 text-[11px] text-slate-400"></p>
+          <pre id="raw-text" class="mt-1 whitespace-pre-wrap bg-slate-50 rounded-lg p-2 max-h-40 overflow-auto text-[11px] text-slate-600"></pre>
         </details>
 
         <div class="flex gap-2 pt-2">
@@ -75,7 +95,7 @@
             class="flex-1 py-3 rounded-xl border border-slate-300 text-slate-700 font-medium hover:bg-slate-50 transition">
             ↺ Nuova foto
           </button>
-          <button type="submit"
+          <button type="submit" id="salva-btn"
             class="flex-1 py-3 rounded-xl bg-green-600 hover:bg-green-700 active:bg-green-800 text-white font-semibold transition">
             ✅ Conferma e Salva
           </button>
@@ -86,7 +106,7 @@
     <!-- Step 3: Conferma salvataggio -->
     <section id="saved-card" class="hidden bg-green-50 border border-green-200 rounded-2xl p-5 mb-4 text-center">
       <p class="text-3xl">✅</p>
-      <p class="font-semibold text-green-800 mt-1">Ospite salvato!</p>
+      <p id="saved-titolo" class="font-semibold text-green-800 mt-1">Ospite salvato!</p>
       <p id="saved-detail" class="text-sm text-green-700 mt-1"></p>
       <button id="new-guest-btn" class="mt-4 py-2 px-4 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-medium transition">
         + Registra un altro ospite
@@ -103,7 +123,9 @@
 
   <script>
     const el = (id) => document.getElementById(id);
-    const fileInput = el('fileInput');
+    // Due ingressi separati per lo stesso flusso: quello con "capture" apre la
+    // fotocamera, quello senza lascia scegliere dalla galleria.
+    const inputs = [el('cameraInput'), el('galleryInput')];
     const form = el('guest-form');
 
     function show(id) { el(id).classList.remove('hidden'); }
@@ -116,8 +138,217 @@
     }
     function clearError() { hide('error-box'); }
 
+    // --- Ridimensionamento foto ---
+    // Serve solo a non far esplodere l'upload con i file da decine di MB delle
+    // fotocamere moderne. La risoluzione va tenuta ALTA: l'OCR di un documento
+    // peggiora sensibilmente se il testo viene rimpicciolito o compresso
+    // troppo, quindi si ridimensiona solo quando serve davvero.
+    const MAX_SIDE = 3000;
+    const JPEG_QUALITY = 0.92;
+    // Risoluzione ridotta usata solo per capire come è girata la foto: serve a
+    // distinguere "testo leggibile" da "caratteri a caso", non a estrarre i dati.
+    const MAX_SIDE_SONDA = 1400;
+
+    // La foto passa SEMPRE dal canvas, anche quando è già piccola. Non è uno
+    // spreco: il ridisegno appiattisce l'orientamento EXIF e normalizza il
+    // formato (un HEIC dell'iPhone diventa JPEG). Inviare il file originale
+    // significa mandare al server un'immagine ruotata di 90°, su cui l'OCR
+    // restituisce solo caratteri a caso.
+    async function downscaleImage(file, gradi = 0, latoMassimo = MAX_SIDE) {
+      if (!window.createImageBitmap) return file; // browser vecchio: invia l'originale
+
+      let bitmap;
+      try {
+        bitmap = await createImageBitmap(file, { imageOrientation: 'from-image' });
+        return await rendiJpeg(bitmap, gradi, latoMassimo) || file;
+      } catch (_) {
+        return file; // in caso di problemi si tenta comunque con l'originale
+      } finally {
+        if (bitmap && bitmap.close) bitmap.close();
+      }
+    }
+
+    /**
+     * Ridimensiona, ruota e prepara l'immagine per l'invio.
+     *
+     * La rotazione va fatta QUI e non lato server: Tesseract sa raddrizzare le
+     * inclinazioni di pochi gradi, ma per i quarti di giro ruota dentro il
+     * riquadro originale e ritaglierebbe via metà documento. Il canvas invece
+     * scambia larghezza e altezza e non perde niente.
+     */
+    async function rendiJpeg(bitmap, gradi, latoMassimo) {
+      const scale = Math.min(1, latoMassimo / Math.max(bitmap.width, bitmap.height));
+      const larghezza = Math.round(bitmap.width * scale);
+      const altezza = Math.round(bitmap.height * scale);
+      const ruotataDiQuarto = gradi === 90 || gradi === 270;
+
+      const canvas = document.createElement('canvas');
+      canvas.width = ruotataDiQuarto ? altezza : larghezza;
+      canvas.height = ruotataDiQuarto ? larghezza : altezza;
+
+      const ctx = canvas.getContext('2d');
+      ctx.imageSmoothingQuality = 'high'; // ricampionamento migliore per il testo
+      ctx.translate(canvas.width / 2, canvas.height / 2);
+      if (gradi) ctx.rotate((gradi * Math.PI) / 180);
+      ctx.drawImage(bitmap, -larghezza / 2, -altezza / 2, larghezza, altezza);
+      ctx.setTransform(1, 0, 0, 1, 0, 0);
+
+      aumentaContrasto(ctx, canvas.width, canvas.height);
+
+      const blob = await new Promise((resolve) =>
+        canvas.toBlob(resolve, 'image/jpeg', JPEG_QUALITY)
+      );
+      return blob ? new File([blob], 'documento.jpg', { type: 'image/jpeg' }) : null;
+    }
+
+    /**
+     * Scala di grigi + allargamento del contrasto ("auto-livelli").
+     *
+     * Tesseract è nato per le scansioni: testo nero su fondo bianco. Una foto
+     * ha illuminazione irregolare e contrasto compresso, e i caratteri fitti
+     * della MRZ sono i primi a farne le spese. Si porta il 2° percentile a nero
+     * e il 98° a bianco — ignorando le code si evita che un riflesso o un'ombra
+     * decidano la scala per tutta l'immagine.
+     */
+    function aumentaContrasto(ctx, width, height) {
+      const img = ctx.getImageData(0, 0, width, height);
+      const px = img.data;
+
+      const istogramma = new Uint32Array(256);
+      for (let i = 0; i < px.length; i += 4) {
+        const grigio = (px[i] * 299 + px[i + 1] * 587 + px[i + 2] * 114) / 1000 | 0;
+        px[i] = px[i + 1] = px[i + 2] = grigio;
+        istogramma[grigio]++;
+      }
+
+      const totale = width * height;
+      const percentile = (frazione) => {
+        let contati = 0;
+        const soglia = totale * frazione;
+        for (let v = 0; v < 256; v++) {
+          contati += istogramma[v];
+          if (contati >= soglia) return v;
+        }
+        return 255;
+      };
+
+      const min = percentile(0.02);
+      const max = percentile(0.98);
+      if (max - min < 16) return; // immagine piatta: allargare amplificherebbe solo il rumore
+
+      const scala = 255 / (max - min);
+      const lut = new Uint8Array(256);
+      for (let v = 0; v < 256; v++) {
+        lut[v] = Math.max(0, Math.min(255, Math.round((v - min) * scala)));
+      }
+      for (let i = 0; i < px.length; i += 4) {
+        px[i] = px[i + 1] = px[i + 2] = lut[px[i]];
+      }
+
+      ctx.putImageData(img, 0, 0);
+    }
+
+    /**
+     * Riepilogo di cosa è stato davvero spedito al server. Serve a capire in
+     * fretta i casi in cui l'OCR restituisce caratteri a caso: quasi sempre la
+     * causa è nell'immagine (ruotata, minuscola, in un formato non gestito),
+     * non nel riconoscimento.
+     */
+    async function descriviInvio(originale, inviato, lang, linguaUsata, orientamento) {
+      const mb = (b) => (b / 1048576).toFixed(2) + ' MB';
+      let dimensioni = '?';
+      try {
+        const bmp = await createImageBitmap(inviato);
+        dimensioni = bmp.width + '×' + bmp.height;
+        if (bmp.close) bmp.close();
+      } catch (_) { /* non bloccare per la diagnostica */ }
+
+      return `Lingua richiesta: ${lang}${linguaUsata ? ' → usata: ' + linguaUsata : ''} · ` +
+             `Orientamento: ${orientamento || '?'} · ` +
+             `Originale: ${originale.type || '?'} ${mb(originale.size)} · ` +
+             `Inviato: ${inviato.type || '?'} ${dimensioni} ${mb(inviato.size)}`;
+    }
+
+    // Orientamenti da provare, dal più probabile al meno probabile. La foto
+    // scattata in landscape con documento in verticale (o viceversa) finisce
+    // girata di un quarto, e l'OCR su un'immagine così restituisce caratteri a
+    // caso: bisogna accorgersene e riprovare.
+    const ROTAZIONI = [0, 90, 270, 180];
+
+    function descriviOrientamento(gradi) {
+      return { 0: 'come scattata', 90: 'ruotata 90°', 270: 'ruotata 270°', 180: 'capovolta' }[gradi] || gradi + '°';
+    }
+
+    async function inviaAlServer(image) {
+      const fd = new FormData();
+      fd.append('lang', el('langSelect').value);
+      fd.append('document', image);
+      let res;
+      try {
+        res = await fetch('/api/extract', { method: 'POST', body: fd });
+      } catch (_) {
+        // fetch fallisce così quando la richiesta non arriva a destinazione:
+        // "Failed to fetch" da solo non dice niente all'utente.
+        throw new Error(
+          'Impossibile contattare il server. Controlla che il PC sia acceso, ' +
+          'che il programma sia in esecuzione e che il telefono sia sulla stessa Wi-Fi.'
+        );
+      }
+      if (!res.ok) {
+        const err = await res.json().catch(() => ({}));
+        throw new Error(err.error || 'Errore durante l\'analisi del documento.');
+      }
+      return res.json();
+    }
+
+    /**
+     * Prova gli orientamenti finché il server non dichiara la lettura
+     * sufficiente, poi tiene la migliore.
+     *
+     * Nel caso normale è UNA sola richiesta: la foto è già dritta e si esce
+     * subito. Quando invece è girata, cercare l'orientamento a piena
+     * risoluzione costerebbe una decina di secondi per tentativo, quindi i
+     * tentativi si fanno su un'immagine ridotta — basta e avanza per capire se
+     * il testo è leggibile — e solo l'orientamento vincente viene poi riletto
+     * a piena qualità.
+     */
+    async function leggiProvandoOrientamenti(file) {
+      const image = await downscaleImage(file, 0);
+      const data = await inviaAlServer(image);
+      let migliore = { data, qualita: data.qualita || 0, gradi: 0, image };
+
+      // Riuscita al primo colpo, oppure browser senza canvas: non si può fare altro.
+      if (data.sufficiente || !window.createImageBitmap) return migliore;
+
+      let gradiVincenti = null;
+      for (const gradi of ROTAZIONI.slice(1)) {
+        el('loading-dettaglio').textContent =
+          'La foto sembra girata: provo a leggerla ' + descriviOrientamento(gradi) + '…';
+
+        const sonda = await downscaleImage(file, gradi, MAX_SIDE_SONDA);
+        const esito = await inviaAlServer(sonda);
+        if ((esito.qualita || 0) > migliore.qualita) {
+          migliore = { data: esito, qualita: esito.qualita || 0, gradi, image: sonda };
+        }
+        if (esito.sufficiente) { gradiVincenti = gradi; break; }
+      }
+
+      if (gradiVincenti !== null) {
+        el('loading-dettaglio').textContent = 'Orientamento trovato: rileggo a piena risoluzione…';
+        const piena = await downscaleImage(file, gradiVincenti);
+        const finale = await inviaAlServer(piena);
+        if ((finale.qualita || 0) >= migliore.qualita) {
+          migliore = { data: finale, qualita: finale.qualita || 0, gradi: gradiVincenti, image: piena };
+        }
+      }
+
+      return migliore;
+    }
+
     // --- Step 1 → 2: upload immagine e OCR ---
-    fileInput.addEventListener('change', async () => {
+    inputs.forEach((input) => input.addEventListener('change', () => analizza(input)));
+
+    async function analizza(fileInput) {
       const file = fileInput.files && fileInput.files[0];
       if (!file) return;
 
@@ -125,19 +356,19 @@
       hide('review-card');
       hide('saved-card');
       hide('capture-card');
+      el('loading-dettaglio').textContent =
+        'Se la foto è ruotata servono più tentativi: può richiedere qualche secondo in più.';
       show('loading');
 
       try {
-        const fd = new FormData();
-        fd.append('document', file);
-        const res = await fetch('/api/extract', { method: 'POST', body: fd });
-        if (!res.ok) {
-          const err = await res.json().catch(() => ({}));
-          throw new Error(err.error || 'Errore durante l\'analisi del documento.');
-        }
-        const data = await res.json();
-        fillForm(data.fields || {});
-        el('raw-text').textContent = data.rawText || '(nessun testo)';
+        const migliore = await leggiProvandoOrientamenti(file);
+        const lettura = migliore.data.lettura || {};
+
+        renderPersone(migliore.data.persone || []);
+        el('raw-text').textContent = migliore.data.rawText || '(nessun testo)';
+        el('diagnostica').textContent = await descriviInvio(
+          file, migliore.image, el('langSelect').value, lettura.linguaUsata,
+          descriviOrientamento(migliore.gradi) + ' (qualità ' + migliore.qualita + ')');
         hide('loading');
         show('review-card');
       } catch (e) {
@@ -145,55 +376,225 @@
         show('capture-card');
         showError(e.message);
       } finally {
-        fileInput.value = ''; // consente di ricaricare lo stesso file
+        // Si azzerano entrambi: consente di ricaricare lo stesso file e di
+        // passare da un pulsante all'altro senza sorprese.
+        inputs.forEach((i) => { i.value = ''; });
       }
-    });
-
-    function fillForm(fields) {
-      form.nome.value = fields.nome || '';
-      form.cognome.value = fields.cognome || '';
-      form.dataNascita.value = fields.dataNascita || '';
-      form.luogoNascita.value = fields.luogoNascita || '';
-      form.numeroDocumento.value = fields.numeroDocumento || '';
     }
 
-    // --- Step 2 → 3: salvataggio ospite ---
+    /**
+     * Testo che dice quanto fidarsi dei dati di UNA persona. È la differenza
+     * pratica della MRZ: quando le cifre di controllo tornano, i campi non sono
+     * "probabilmente giusti", sono verificati.
+     */
+    function statoMrzHtml(mrz) {
+      if (!mrz || !mrz.trovata) {
+        return {
+          classe: 'bg-amber-50 border border-amber-200 text-amber-800',
+          html: '<strong>Zona MRZ non trovata.</strong> I dati vengono dal fronte del documento ' +
+            'e possono contenere errori: <em>controllali tutti</em>.<br>' +
+            'Per una lettura verificata fotografa il lato con le tre righe di <code>&lt;&lt;&lt;</code>, ' +
+            'riempiendo bene l\'inquadratura.',
+        };
+      }
+
+      if (mrz.verificata) {
+        let testo = '<strong>✓ Letto dalla zona MRZ.</strong> ' +
+          '<u>Numero documento e data di nascita</u> sono confermati dalle cifre di controllo. ' +
+          'Cognome e nome vengono dalla MRZ (molto più affidabile del fronte) ma lo standard ' +
+          'non prevede una cifra di controllo sui nomi: dagli comunque un\'occhiata.';
+        if (mrz.corretti && mrz.corretti.length > 0) {
+          testo += '<br><span class="text-xs">Corretti automaticamente: ' + mrz.corretti.join(', ') + '</span>';
+        }
+        const paese = mrz.paese || mrz.cittadinanza;
+        if (paese) {
+          testo += '<br><span class="text-xs">Paese riconosciuto: <strong>' + paese + '</strong>' +
+            (mrz.cittadinanza && mrz.cittadinanza !== paese ? ' · Cittadinanza: ' + mrz.cittadinanza : '') +
+            (mrz.dataScadenza ? ' · Scadenza documento: ' + mrz.dataScadenza : '') + '</span>';
+        }
+        testo += mrz.luogoDaCompilare
+          ? '<br><span class="text-xs">Con due documenti nella stessa foto il luogo di nascita non è ' +
+            'attribuibile con certezza a una persona: <strong>va inserito a mano</strong>.</span>'
+          : '<br><span class="text-xs">Il luogo di nascita non è presente nella MRZ: va controllato a mano.</span>';
+        return { classe: 'bg-green-50 border border-green-200 text-green-800', html: testo };
+      }
+
+      // MRZ trovata ma non completamente verificata: si dice esattamente quali
+      // campi reggono e quali no, invece di un generico "controlla tutto".
+      const ok = [];
+      const ko = [];
+      const etichette = { numeroDocumento: 'numero documento', dataNascita: 'data di nascita', dataScadenza: 'scadenza' };
+      for (const [campo, valido] of Object.entries(mrz.controlli || {})) {
+        if (campo === 'composito') continue;
+        (valido ? ok : ko).push(etichette[campo] || campo);
+      }
+
+      return {
+        classe: 'bg-amber-50 border border-amber-200 text-amber-800',
+        html: '<strong>MRZ letta solo in parte.</strong> Rifare la foto più da vicino di solito basta.' +
+          (ok.length ? '<br><span class="text-xs">Verificati: ' + ok.join(', ') + '</span>' : '') +
+          (ko.length ? '<br><span class="text-xs">Da controllare a mano: ' + ko.join(', ') + ', cognome, nome</span>' : ''),
+      };
+    }
+
+    const CAMPI = [
+      { nome: 'nome', etichetta: 'Nome' },
+      { nome: 'cognome', etichetta: 'Cognome' },
+      { nome: 'sesso', etichetta: 'Sesso', opzioni: [['', '—'], ['M', 'M — maschio'], ['F', 'F — femmina']] },
+      { nome: 'dataNascita', etichetta: 'Data di nascita', placeholder: 'GG/MM/AAAA' },
+      { nome: 'luogoNascita', etichetta: 'Luogo di nascita' },
+      { nome: 'cittadinanza', etichetta: 'Cittadinanza' },
+      {
+        nome: 'tipoDocumento', etichetta: 'Tipo documento',
+        opzioni: [['', '—'], ["CARTA DI IDENTITA'", "Carta di identità"], ['PASSAPORTO', 'Passaporto'], ['PATENTE', 'Patente']],
+      },
+      { nome: 'numeroDocumento', etichetta: 'Numero documento' },
+    ];
+
+    /**
+     * Costruisce una scheda dati per ogni persona riconosciuta. Con un solo
+     * documento l'aspetto resta quello di prima; con due compaiono due schede
+     * numerate, ciascuna con il proprio stato di verifica.
+     */
+    function renderPersone(persone) {
+      const contenitore = el('persone');
+      contenitore.innerHTML = '';
+      el('review-titolo').textContent =
+        persone.length > 1 ? `Dati estratti — ${persone.length} ospiti` : 'Dati estratti';
+
+      persone.forEach((persona, indice) => {
+        const blocco = document.createElement('div');
+        blocco.dataset.persona = String(indice);
+        blocco.className = persone.length > 1
+          ? 'rounded-xl border border-slate-200 p-4'
+          : '';
+
+        if (persone.length > 1) {
+          const titolo = document.createElement('h3');
+          titolo.className = 'font-semibold text-slate-800 mb-3';
+          const nome = `${persona.fields.cognome || ''} ${persona.fields.nome || ''}`.trim();
+          titolo.textContent = `Ospite ${indice + 1}${nome ? ' — ' + nome : ''}`;
+          blocco.appendChild(titolo);
+        }
+
+        const stato = statoMrzHtml(persona.mrz);
+        const box = document.createElement('div');
+        box.className = 'rounded-xl p-3 mb-4 text-sm ' + stato.classe;
+        box.innerHTML = stato.html;
+        blocco.appendChild(box);
+
+        for (const campo of CAMPI) {
+          const riga = document.createElement('div');
+          riga.className = 'mb-3';
+
+          const etichetta = document.createElement('label');
+          etichetta.className = 'block text-xs font-medium text-slate-500 mb-1';
+          etichetta.textContent = campo.etichetta;
+
+          const stile =
+            'w-full rounded-lg border border-slate-300 px-3 py-2 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none';
+          const valore = persona.fields[campo.nome] || '';
+
+          let controllo;
+          if (campo.opzioni) {
+            // Valori a scelta fissa: un menu evita che lo stesso dato finisca
+            // scritto in modi diversi ("M", "m", "maschio") tra un ospite e l'altro.
+            controllo = document.createElement('select');
+            for (const [chiave, testo] of campo.opzioni) {
+              const opzione = document.createElement('option');
+              opzione.value = chiave;
+              opzione.textContent = testo;
+              controllo.appendChild(opzione);
+            }
+            // Un valore inatteso dall'OCR non va perso: si aggiunge al menu.
+            if (valore && !campo.opzioni.some(([k]) => k === valore)) {
+              const extra = document.createElement('option');
+              extra.value = valore;
+              extra.textContent = valore;
+              controllo.appendChild(extra);
+            }
+            controllo.className = stile + ' bg-white';
+          } else {
+            controllo = document.createElement('input');
+            controllo.type = 'text';
+            if (campo.placeholder) controllo.placeholder = campo.placeholder;
+            controllo.className = stile;
+          }
+
+          controllo.name = campo.nome;
+          controllo.value = valore;
+
+          riga.appendChild(etichetta);
+          riga.appendChild(controllo);
+          blocco.appendChild(riga);
+        }
+
+        contenitore.appendChild(blocco);
+      });
+    }
+
+    /**
+     * Rilegge dalle schede i dati eventualmente corretti a mano.
+     */
+    function leggiPersoneDalModulo() {
+      return Array.from(el('persone').querySelectorAll('[data-persona]')).map((blocco) => {
+        const dati = {};
+        for (const campo of CAMPI) {
+          const controllo = blocco.querySelector(`[name="${campo.nome}"]`);
+          dati[campo.nome] = controllo ? controllo.value : '';
+        }
+        return dati;
+      });
+    }
+
+    // --- Step 2 → 3: salvataggio degli ospiti ---
     form.addEventListener('submit', async (e) => {
       e.preventDefault();
       clearError();
 
-      const payload = {
-        nome: form.nome.value,
-        cognome: form.cognome.value,
-        dataNascita: form.dataNascita.value,
-        luogoNascita: form.luogoNascita.value,
-        numeroDocumento: form.numeroDocumento.value,
-      };
+      const persone = leggiPersoneDalModulo();
+      if (persone.length === 0) return;
 
+      const bottone = el('salva-btn');
+      bottone.disabled = true;
+      bottone.textContent = 'Salvataggio…';
+
+      const salvati = [];
       try {
-        const res = await fetch('/api/guests', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(payload),
-        });
-        if (!res.ok) {
-          const err = await res.json().catch(() => ({}));
-          throw new Error(err.error || 'Errore durante il salvataggio.');
+        // In sequenza e non in parallelo: se una registrazione fallisce si sa
+        // esattamente quale, e le precedenti restano salvate.
+        for (const persona of persone) {
+          const res = await fetch('/api/guests', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(persona),
+          });
+          if (!res.ok) {
+            const err = await res.json().catch(() => ({}));
+            const chi = `${persona.cognome} ${persona.nome}`.trim() || 'ospite senza nome';
+            throw new Error(`${err.error || 'Errore durante il salvataggio.'} (${chi})`);
+          }
+          salvati.push(await res.json());
         }
-        const guest = await res.json();
+
         hide('review-card');
-        el('saved-detail').textContent =
-          `${guest.cognome} ${guest.nome}`.trim() || `Ospite #${guest.id}`;
+        el('saved-titolo').textContent = salvati.length > 1 ? 'Ospiti salvati!' : 'Ospite salvato!';
+        el('saved-detail').textContent = salvati
+          .map((g) => `${g.cognome} ${g.nome}`.trim() || `Ospite #${g.id}`)
+          .join(' · ');
         show('saved-card');
-        loadGuests();
       } catch (e) {
         showError(e.message);
+      } finally {
+        bottone.disabled = false;
+        bottone.textContent = '✅ Conferma e Salva';
+        loadGuests();
       }
     });
 
     // --- Reset per nuovo ospite ---
     function resetToCapture() {
-      form.reset();
+      el('persone').innerHTML = '';
       hide('review-card');
       hide('saved-card');
       clearError();

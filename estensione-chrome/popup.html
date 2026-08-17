@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8" />
+  <style>
+    :root { color-scheme: light; }
+    body {
+      width: 340px; margin: 0; padding: 12px;
+      font: 14px system-ui, -apple-system, Segoe UI, sans-serif;
+      background: #f8fafc; color: #1e293b;
+    }
+    h1 { font-size: 15px; margin: 0 0 2px; }
+    .sottotitolo { font-size: 11px; color: #64748b; margin: 0 0 10px; }
+    input[type=search] {
+      width: 100%; box-sizing: border-box; padding: 7px 9px; margin-bottom: 8px;
+      border: 1px solid #cbd5e1; border-radius: 8px; font-size: 13px;
+    }
+    ul { list-style: none; margin: 0; padding: 0; max-height: 260px; overflow-y: auto; }
+    li button {
+      width: 100%; text-align: left; background: #fff; border: 1px solid #e2e8f0;
+      border-radius: 10px; padding: 8px 10px; margin-bottom: 6px; cursor: pointer;
+      font: inherit; color: inherit;
+    }
+    li button:hover { background: #eff6ff; border-color: #93c5fd; }
+    .nome { font-weight: 600; }
+    .dettaglio { font-size: 11px; color: #64748b; margin-top: 2px; }
+    .messaggio { font-size: 12px; padding: 8px 10px; border-radius: 8px; margin-bottom: 8px; }
+    .errore { background: #fef2f2; border: 1px solid #fecaca; color: #b91c1c; }
+    .ok { background: #f0fdf4; border: 1px solid #bbf7d0; color: #15803d; }
+    .avviso { background: #fffbeb; border: 1px solid #fde68a; color: #b45309; }
+    .barra { display: flex; gap: 6px; margin-top: 10px; }
+    .barra button {
+      flex: 1; padding: 7px; border-radius: 8px; border: 1px solid #cbd5e1;
+      background: #fff; cursor: pointer; font: inherit; font-size: 12px;
+    }
+    .barra button:hover { background: #f1f5f9; }
+    #apprendi { display: none; margin-top: 10px; }
+    #apprendi select { width: 100%; padding: 6px; border-radius: 8px; border: 1px solid #cbd5e1; font: inherit; }
+    #apprendi p { font-size: 11px; color: #64748b; margin: 6px 0; }
+  </style>
+</head>
+<body>
+  <h1>🏨 Compila schedina ospite</h1>
+  <p class="sottotitolo">Scegli l'ospite: i campi del portale aperto verranno compilati.</p>
+
+  <div id="messaggio" class="messaggio" style="display:none"></div>
+
+  <input type="search" id="ricerca" placeholder="Cerca per cognome o nome…" autocomplete="off" />
+  <ul id="lista"></ul>
+
+  <div class="barra">
+    <button id="aggiorna">↻ Aggiorna lista</button>
+    <button id="mostra-apprendi">⚙ Abbina campi</button>
+  </div>
+
+  <div id="apprendi">
+    <p>Se un campo non viene compilato, scegli quale dato è e poi tocca il campo giusto nella pagina del portale. L'abbinamento resta memorizzato per questo sito.</p>
+    <select id="campo-da-imparare"></select>
+    <div class="barra">
+      <button id="avvia-apprendimento">Indica il campo nella pagina</button>
+    </div>
+    <div class="barra">
+      <button id="diagnostica">🔍 Copia diagnostica dei campi</button>
+    </div>
+    <p>La diagnostica elenca le etichette che l'estensione legge in pagina: utile per capire perché un campo sfugge.</p>
+  </div>
+
+  <script src="campi.js"></script>
+  <script src="popup.js"></script>
+</body>
+</html>
