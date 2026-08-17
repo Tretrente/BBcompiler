@@ -5,6 +5,10 @@ title Registrazione Ospiti - server
 rem Avviatore per doppio clic: non serve aprire il terminale ne' digitare comandi.
 rem La finestra resta aperta perche' mostra gli indirizzi da usare dal telefono
 rem e i messaggi del programma. Chiuderla ferma il server.
+rem
+rem Con l'argomento /senzabrowser il pannello non viene aperto: serve per
+rem l'avvio automatico all'accensione quando non si vuole una scheda del
+rem browser che compare da sola.
 
 rem Si lavora sempre nella cartella di questo file, ovunque venga lanciato.
 cd /d "%~dp0"
@@ -31,9 +35,7 @@ rem Senza questo controllo un secondo doppio clic fallirebbe con
 rem "porta gia' in uso", messaggio incomprensibile per chi lo usa.
 netstat -ano | findstr /r /c:"LISTENING" | findstr ":3000" >nul 2>&1
 if not errorlevel 1 (
-  echo Il programma risulta gia' avviato.
-  echo Apro la pagina nel browser...
-  powershell -NoProfile -Command "Start-Process 'http://localhost:3000'"
+  echo Il programma risulta gia' avviato: non serve fare altro.
   rem Pausa con ping invece che con timeout: timeout fallisce quando l'input
   rem e' rediretto, ad esempio se il file viene lanciato da un altro script.
   ping -n 4 127.0.0.1 >nul
@@ -57,13 +59,11 @@ if not exist "node_modules\" (
   echo.
 )
 
-rem --- Apre il browser quando il server e' pronto ---
-rem Parte in parallelo: il server viene avviato subito dopo e tiene la finestra.
-rem Tutto su una riga: la continuazione con ^ dentro un comando con virgolette
-rem e' una fonte classica di errori difficili da diagnosticare.
-start "" /b powershell -NoProfile -WindowStyle Hidden -Command "Start-Sleep -Seconds 4; Start-Process 'http://localhost:3000'"
+rem Nessuna pagina del browser viene aperta: per i collegamenti ai portali c'e'
+rem il pannello (Pannello.cmd), che e' una finestra normale di Windows.
 
 echo Avvio del server. Per FERMARE il programma chiudi questa finestra.
+echo Per i collegamenti ai portali apri "Pannello.cmd".
 echo.
 
 node server.js

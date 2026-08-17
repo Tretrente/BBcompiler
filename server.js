@@ -176,6 +176,15 @@ app.get('/api/guests', (req, res) => {
   res.json(guests);
 });
 
+/**
+ * GET /api/indirizzi
+ * Indirizzi a cui il programma risponde. Usata dalla pagina dei portali per
+ * mostrare quello da digitare sul telefono senza doverlo cercare in console.
+ */
+app.get('/api/indirizzi', (req, res) => {
+  res.json({ porta: PORT, locali: indirizziLocali() });
+});
+
 // Rete di sicurezza. Normalmente lasciar morire il processo su un'eccezione non
 // gestita è la scelta giusta, ma qui il server sta in piedi su un PC di casa e
 // nessuno lo riavvia: se cade mentre il gestore registra un ospite, il telefono
@@ -193,21 +202,36 @@ app.listen(PORT, HOST, () => {
 });
 
 /**
+ * Indirizzi IPv4 della macchina sulla rete locale, esclusi quelli interni.
+ *
+ * Serve in due punti: il messaggio in console all'avvio e la rotta
+ * /api/indirizzi, che permette alla pagina dei portali di mostrare l'indirizzo
+ * da digitare sul telefono. L'IP cambia da rete a rete, e cercarlo nella
+ * finestra del server — che all'avvio automatico e' ridotta a icona — sarebbe
+ * scomodo.
+ */
+function indirizziLocali() {
+  const nets = os.networkInterfaces();
+  const indirizzi = [];
+  for (const nome of Object.keys(nets)) {
+    for (const net of nets[nome] || []) {
+      const isIPv4 = net.family === 'IPv4' || net.family === 4;
+      // Si scartano gli indirizzi interni (127.0.0.1) e quelli auto-assegnati
+      // 169.254.x.x, che appartengono a interfacce non connesse.
+      if (isIPv4 && !net.internal && !net.address.startsWith('169.254.')) {
+        indirizzi.push(net.address);
+      }
+    }
+  }
+  return indirizzi;
+}
+
+/**
  * Stampa in console gli indirizzi IP locali della macchina, così l'utente
  * sa cosa digitare sul telefono (stessa rete Wi-Fi).
  */
 function printStartupInstructions(port) {
-  const nets = os.networkInterfaces();
-  const localIps = [];
-  for (const name of Object.keys(nets)) {
-    for (const net of nets[name] || []) {
-      // Solo IPv4 non interni (esclude 127.0.0.1)
-      const isIPv4 = net.family === 'IPv4' || net.family === 4;
-      if (isIPv4 && !net.internal) {
-        localIps.push(net.address);
-      }
-    }
-  }
+  const localIps = indirizziLocali();
 
   const line = '='.repeat(60);
   console.log('\n' + line);

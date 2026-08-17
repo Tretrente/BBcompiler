@@ -12,11 +12,50 @@ partendo dalla foto di un documento d'identità.
 
 - Node.js 18+ (consigliato 20+)
 
-## Avvio con doppio clic (senza terminale)
+## Pannello (senza terminale)
 
-Doppio clic su **`Avvia.cmd`**, oppure sul collegamento *Registrazione Ospiti B&B*
-sul desktop. L'avviatore installa i componenti alla prima esecuzione, avvia il
-server e apre la pagina nel browser.
+Doppio clic su **`Pannello.cmd`**, oppure sul collegamento *Registrazione Ospiti
+B&B* sul desktop. È una finestra a tutto schermo con quattro riquadri grandi,
+pensata per essere usata **col dito sul touch screen** del portatile:
+
+| Riquadro | Cosa apre |
+|---|---|
+| 📷 Registra ospite | La pagina di registrazione (foto documento, MRZ) |
+| 🛡️ Alloggiati Web | Portale della Polizia di Stato |
+| 🗺️ APT Basilicata | SIST, flussi turistici regionali |
+| 💳 Fatture | Fatturazione elettronica Aruba |
+
+In alto una riga sola: se il programma è **pronto** e l'indirizzo da digitare sul
+telefono. Nient'altro — chi lo usa non deve gestire il server.
+
+Il pannello **avvia il server da solo** all'apertura e lo tiene nascosto.
+Chiudendo la finestra il server **resta acceso**, perché serve al telefono; per
+spegnerlo c'è `Ferma.cmd`.
+
+### Perché WPF e non altro
+
+WPF fa parte di Windows, quindi **non c'è niente da installare** e l'impronta
+resta modesta (pannello ~130 MB, server ~55 MB). Un guscio tipo Electron
+porterebbe centinaia di MB per mostrare quattro riquadri.
+
+Le icone vengono dal font **Segoe MDL2 Assets** di Windows: sono monocromatiche
+e si rendono sempre. Le emoji a colori, provate in una versione precedente,
+comparivano come rettangoli vuoti.
+
+### Avvio automatico all'accensione
+
+Doppio clic su **`Avvio automatico.cmd`**: lo stesso file attiva e disattiva. Usa
+la cartella *Esecuzione automatica* dell'utente, quindi non serve essere
+amministratore e si annulla cancellando un file:
+
+```
+%APPDATA%\Microsoft\Windows\Start Menu\Programs\Startup
+```
+
+### Solo il server, con la console visibile
+
+`Avvia.cmd` avvia il server in una finestra di console, senza pannello e senza
+aprire niente nel browser. Utile per vedere i messaggi in tempo reale.
 
 La finestra nera che resta aperta mostra gli indirizzi da usare dal telefono:
 **chiuderla ferma il programma**. In alternativa c'è **`Ferma.cmd`**, utile se la
@@ -67,6 +106,7 @@ Poi apri dal telefono `http://<IP>:3000`.
 | `POST` | `/api/extract`   | Riceve l'immagine (campo `document`), esegue OCR e restituisce `{ rawText, fields }` |
 | `POST` | `/api/guests`    | Salva l'ospite (JSON) in memoria |
 | `GET`  | `/api/guests`    | Restituisce la lista degli ospiti (usata dall'estensione Chrome) |
+| `GET`  | `/api/indirizzi` | Porta e indirizzi IP locali, mostrati dal pannello |
 
 Esempio:
 
@@ -121,15 +161,18 @@ successivi.
 
 ```
 .
-├── Avvia.cmd              # Avvio con doppio clic
+├── Pannello.cmd           # Apre il pannello (finestra Windows)
+├── Pannello.ps1           # Il pannello: WPF touch, avvia il server e i portali
+├── Avvia.cmd              # Solo server, con console visibile
 ├── Ferma.cmd              # Arresto del server
+├── Avvio automatico.cmd   # Attiva/disattiva l'avvio all'accensione
 ├── package.json
 ├── server.js              # Express: rotte API + avvio su 0.0.0.0
 ├── ocr.js                 # Tesseract + parsing tollerante dei campi
 ├── mrz.js                 # Lettura MRZ (ICAO 9303) con cifre di controllo
 ├── paesi.js               # Codici ISO della MRZ → nomi paese in italiano
 ├── public/
-│   └── index.html         # Frontend mobile-first (Tailwind CDN)
+│   └── index.html         # Registrazione ospiti, mobile-first (Tailwind CDN)
 └── estensione-chrome/     # Estensione per compilare i portali
     ├── manifest.json
     ├── campi.js           # Vocabolario dei campi nei portali italiani
